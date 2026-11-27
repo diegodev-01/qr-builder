@@ -132,7 +132,9 @@ export const QrScanner = () => {
           />
           {(camera.isStarting || camera.isActive) && (
             <span className={styles.processing} role="status">
-              {camera.isStarting ? "Iniciando cámara…" : "Apunta al código QR"}
+              {camera.isStarting
+                ? "Iniciando cámara…"
+                : "Centra el QR y mantenlo enfocado"}
             </span>
           )}
         </div>

@@ -45,7 +45,11 @@ export function useQrCamera(
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: "environment" } },
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920, max: 1920 },
+          height: { ideal: 1080, max: 1080 },
+        },
       });
 
       if (!mountedRef.current) {
@@ -108,7 +112,7 @@ export function useQrCamera(
 
       if (
         scanInProgress ||
-        time - lastScanTime < 300 ||
+        time - lastScanTime < 450 ||
         video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
         !video.videoWidth
       ) {
@@ -119,12 +123,8 @@ export function useQrCamera(
       scanInProgress = true;
 
       try {
-        const scale = Math.min(
-          1,
-          960 / Math.max(video.videoWidth, video.videoHeight),
-        );
-        canvas.width = Math.round(video.videoWidth * scale);
-        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const image = context.getImageData(0, 0, canvas.width, canvas.height);
         const result = await decodeQrFromImageData(image);
