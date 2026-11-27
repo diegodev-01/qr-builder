@@ -5,6 +5,7 @@
   justify-content: center;
   gap: 10rem;
   padding: 1rem;
+  padding-top: 0;
   box-sizing: border-box;
 }
 

@@ -1,3 +1,9 @@
+---
+const isBuildPage =
+  Astro.url.pathname === "/" || Astro.url.pathname === "/build";
+const isScanPage = Astro.url.pathname === "/scan";
+---
+
 <header>
   <span class="logo-container">
     <a href="/" aria-label="QR Builder home">
@@ -9,7 +15,7 @@
   <nav class="nav">
     <ul class="nav-list">
       <li class="nav-item">
-        <a href="/build">
+        <a href="/build" aria-current={isBuildPage ? "page" : undefined}>
           <svg
             class="icon"
             width="20"
@@ -26,7 +32,7 @@
         </a>
       </li>
       <li class="nav-item">
-        <a href="/scan">
+        <a href="/scan" aria-current={isScanPage ? "page" : undefined}>
           <svg
             class="icon"
             width="20"
@@ -55,7 +61,37 @@
     aria-label="Switch to dark mode"
     aria-pressed="false"
   >
-    Dark mode
+    <svg
+      class="theme-icon"
+      data-theme-icon="dark"
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M20.985 12.486A9 9 0 1 1 11.514 3.014a7 7 0 0 0 9.471 9.472Z"></path>
+    </svg>
+    <svg
+      class="theme-icon"
+      data-theme-icon="light"
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+    </svg>
   </button>
 </header>
 
@@ -66,7 +102,12 @@
       if (!(button instanceof HTMLButtonElement)) return;
 
       const isDark = document.documentElement.dataset.theme === "dark";
-      button.textContent = isDark ? "Light mode" : "Dark mode";
+      button
+        .querySelector('[data-theme-icon="dark"]')
+        ?.toggleAttribute("hidden", isDark);
+      button
+        .querySelector('[data-theme-icon="light"]')
+        ?.toggleAttribute("hidden", !isDark);
       button.setAttribute(
         "aria-label",
         isDark ? "Switch to light mode" : "Switch to dark mode",
@@ -159,19 +200,26 @@
 
   .nav-item a {
     text-decoration: none;
-    color: inherit;
+    color: var(--non-interactive);
     font-weight: 500;
+    transition: color 150ms ease;
+  }
+
+  .nav-item a[aria-current="page"] {
+    color: var(--accent);
   }
 
   .theme-toggle {
     flex-shrink: 0;
-    padding: 0.45rem 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: 0.6rem;
     background: var(--surface);
     color: var(--text-primary);
-    font: inherit;
-    font-size: 0.85rem;
+    line-height: 0;
     cursor: pointer;
     transition:
       background-color 150ms ease,
@@ -188,6 +236,14 @@
   .theme-toggle:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  .theme-icon {
+    display: block;
+  }
+
+  .theme-icon[hidden] {
+    display: none;
   }
 
   .icon {
@@ -220,7 +276,7 @@
       align-items: center;
       gap: 0.25rem;
       font-size: 0.85rem;
-      color: var(--text-secondary);
+      color: var(--non-interactive);
     }
 
     .nav-item a:hover {
@@ -228,8 +284,7 @@
     }
 
     .theme-toggle {
-      padding: 0.4rem 0.55rem;
-      font-size: 0.75rem;
+      padding: 0.45rem;
     }
 
     .icon {
