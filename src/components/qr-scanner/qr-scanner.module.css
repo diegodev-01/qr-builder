@@ -195,12 +195,6 @@
   outline-offset: 2px;
 }
 
-.copyStatus {
-  margin: 0.5rem 0 0;
-  color: #6b7280;
-  font-size: 0.8rem;
-}
-
 .result pre,
 .result code {
   overflow-wrap: anywhere;
