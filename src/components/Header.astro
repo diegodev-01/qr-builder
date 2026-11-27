@@ -1,17 +1,7 @@
----
-import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
----
-
 <header>
   <span class="logo-container">
     <a href="/" aria-label="QR Builder home">
-      <img
-        src={qrBuilderLogo.src}
-        width="60"
-        height="60"
-        alt=""
-        class="logo"
-      />
+      <span class="logo" aria-hidden="true"></span>
     </a>
     <h1 class="title">QR Builder</h1>
   </span>
@@ -148,6 +138,9 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
     display: block;
     width: 30px;
     height: 30px;
+    background-color: var(--logo-color);
+    mask: url("/favicon.svg") center / contain no-repeat;
+    -webkit-mask: url("/favicon.svg") center / contain no-repeat;
   }
 
   .title {
