@@ -41,6 +41,14 @@ All commands are run from the root of the project, from a terminal:
 | `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `pnpm astro -- --help` | Get help using the Astro CLI                     |
 
+## Install as a PWA
+
+Serve the site over HTTPS (or localhost), then use the install icon in the header
+when your browser offers app installation. On iOS or browsers without a native
+install prompt, use the browser’s Share or menu option and select “Add to Home
+Screen.” The service worker caches the app shell and resources as you use the
+site for offline access.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

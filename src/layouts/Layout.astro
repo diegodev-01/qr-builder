@@ -13,6 +13,11 @@ import Header from "../components/Header.astro";
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/pwa-icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="QR Builder" />
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
       try {
@@ -29,6 +34,13 @@ import Header from "../components/Header.astro";
   <body>
     <Header />
     <slot />
+    <script is:inline>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch((error) => {
+          console.warn("Could not register the QR Builder service worker.", error);
+        });
+      }
+    </script>
   </body>
 </html>
 

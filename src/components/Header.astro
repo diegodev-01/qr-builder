@@ -54,49 +54,98 @@ const isScanPage = Astro.url.pathname === "/scan";
     </ul>
   </nav>
 
-  <button
-    class="theme-toggle"
-    type="button"
-    data-theme-toggle
-    aria-label="Switch to dark mode"
-    aria-pressed="false"
-  >
-    <svg
-      class="theme-icon"
-      data-theme-icon="dark"
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+  <div class="header-actions">
+    <button
+      class="pwa-install"
+      type="button"
+      data-pwa-install
+      aria-label="Install QR Builder"
+      aria-controls="pwa-install-help"
+      aria-expanded="false"
+      title="Install QR Builder"
     >
-      <path d="M20.985 12.486A9 9 0 1 1 11.514 3.014a7 7 0 0 0 9.471 9.472Z"></path>
-    </svg>
-    <svg
-      class="theme-icon"
-      data-theme-icon="light"
-      aria-hidden="true"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      <svg
+        class="action-icon"
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </svg>
+    </button>
+    <button
+      class="theme-toggle"
+      type="button"
+      data-theme-toggle
+      aria-label="Switch to dark mode"
+      aria-pressed="false"
     >
-      <circle cx="12" cy="12" r="4"></circle>
-      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-    </svg>
-  </button>
+      <svg
+        class="theme-icon"
+        data-theme-icon="dark"
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20.985 12.486A9 9 0 1 1 11.514 3.014a7 7 0 0 0 9.471 9.472Z"></path>
+      </svg>
+      <svg
+        class="theme-icon"
+        data-theme-icon="light"
+        aria-hidden="true"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        hidden
+      >
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+      </svg>
+    </button>
+    <div
+      class="install-help"
+      id="pwa-install-help"
+      data-install-help
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      Use your browser’s Share or menu option and choose “Add to Home Screen” or
+      “Install app.”
+    </div>
+  </div>
 </header>
 
 <script is:inline>
   (() => {
+    let deferredInstallPrompt = null;
+    let appWasInstalled = false;
+
+    const updateInstallButton = () => {
+      const installButton = document.querySelector("[data-pwa-install]");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
+      installButton?.toggleAttribute("hidden", appWasInstalled || isStandalone);
+    };
+
     const updateToggle = () => {
       const button = document.querySelector("[data-theme-toggle]");
       if (!(button instanceof HTMLButtonElement)) return;
@@ -131,8 +180,61 @@ const isScanPage = Astro.url.pathname === "/scan";
     };
 
     if (document.documentElement.dataset.themeToggleInstalled !== "true") {
-      document.addEventListener("click", (event) => {
+      updateInstallButton();
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        appWasInstalled = true;
+        updateInstallButton();
+        document.querySelector("[data-install-help]")?.setAttribute("hidden", "");
+      });
+
+      document.addEventListener("click", async (event) => {
         if (!(event.target instanceof Element)) return;
+
+        const installButton = event.target.closest("[data-pwa-install]");
+        if (installButton instanceof HTMLButtonElement) {
+          const help = document.querySelector("[data-install-help]");
+          if (!(help instanceof HTMLElement)) return;
+
+          if (deferredInstallPrompt) {
+            const installPrompt = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            help.setAttribute("hidden", "");
+            installButton.setAttribute("aria-expanded", "false");
+
+            try {
+              await installPrompt.prompt();
+              const { outcome } = await installPrompt.userChoice;
+              if (outcome === "dismissed") {
+                help.textContent =
+                  "Installation was canceled. Use your browser menu to install later.";
+                help.removeAttribute("hidden");
+                installButton.setAttribute("aria-expanded", "true");
+              }
+            } catch (error) {
+              console.warn(
+                "Could not start the QR Builder installation prompt.",
+                error,
+              );
+              help.textContent =
+                "Installation is unavailable right now. Use your browser menu to install the app.";
+              help.removeAttribute("hidden");
+              installButton.setAttribute("aria-expanded", "true");
+            }
+            return;
+          }
+
+          const showHelp = help.hasAttribute("hidden");
+          help.toggleAttribute("hidden", !showHelp);
+          installButton.setAttribute("aria-expanded", String(showHelp));
+          return;
+        }
+
         if (!event.target.closest("[data-theme-toggle]")) return;
 
         const nextTheme =
@@ -148,6 +250,8 @@ const isScanPage = Astro.url.pathname === "/scan";
 
       document.addEventListener("astro:after-swap", restoreTheme);
       document.addEventListener("astro:page-load", restoreTheme);
+      document.addEventListener("astro:after-swap", updateInstallButton);
+      document.addEventListener("astro:page-load", updateInstallButton);
       document.documentElement.dataset.themeToggleInstalled = "true";
     }
 
@@ -209,7 +313,15 @@ const isScanPage = Astro.url.pathname === "/scan";
     color: var(--accent);
   }
 
-  .theme-toggle {
+  .header-actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .theme-toggle,
+  .pwa-install {
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -227,15 +339,42 @@ const isScanPage = Astro.url.pathname === "/scan";
       color 150ms ease;
   }
 
-  .theme-toggle:hover {
+  .theme-toggle:hover,
+  .pwa-install:hover {
     border-color: var(--accent);
     background: var(--accent-subtle);
     color: var(--accent);
   }
 
-  .theme-toggle:focus-visible {
+  .theme-toggle:focus-visible,
+  .pwa-install:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  .action-icon {
+    display: block;
+  }
+
+  .install-help {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 101;
+    width: min(18rem, calc(100vw - 2rem));
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: 0 4px 12px var(--header-shadow);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .install-help[hidden],
+  .pwa-install[hidden] {
+    display: none;
   }
 
   .theme-icon {
