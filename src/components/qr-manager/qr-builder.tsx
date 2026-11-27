@@ -89,7 +89,13 @@ export function QrBuilder({ initialText = "" }: { initialText?: string }) {
         position="top-right"
         toastOptions={{
           duration: 2600,
-          style: { borderRadius: "10px", fontSize: "0.875rem" },
+          style: {
+            borderRadius: "10px",
+            fontSize: "0.875rem",
+            background: "var(--surface)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border)",
+          },
         }}
       />
     </div>

@@ -24,26 +24,26 @@
 }
 
 .copy {
-  border: 1px solid #d1d5db;
-  background: #fff;
-  color: #374151;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
 .download {
-  border: 1px solid #111827;
-  background: #111827;
-  color: #fff;
+  border: 1px solid var(--primary-control);
+  background: var(--primary-control);
+  color: var(--primary-control-text);
 }
 
 .copy:hover:not(:disabled) {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .download:hover:not(:disabled) {
-  border-color: #2563eb;
-  background: #2563eb;
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 .copy:active:not(:disabled),
@@ -53,7 +53,7 @@
 
 .copy:focus-visible,
 .download:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -7,10 +7,22 @@ import Header from "../components/Header.astro";
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      try {
+        if (localStorage.getItem("qr-builder-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        console.warn("Could not restore the saved theme preference.");
+      }
+    </script>
     <title>QR Builder</title>
     <ClientRouter />
   </head>
@@ -20,28 +32,86 @@ import Header from "../components/Header.astro";
   </body>
 </html>
 
-<style>
+<style is:global>
+  :root {
+    color-scheme: light;
+    --page-bg: #ffffff;
+    --surface: #ffffff;
+    --surface-subtle: #f9fafb;
+    --surface-muted: #f3f4f6;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --border: #d1d5db;
+    --border-subtle: #e5e7eb;
+    --border-strong: #acacac;
+    --accent: #2563eb;
+    --accent-subtle: #eff6ff;
+    --primary-control: #111827;
+    --primary-control-text: #ffffff;
+    --danger: #dc2626;
+    --danger-subtle: #fef2f2;
+    --danger-border: #fecaca;
+    --focus-ring: rgba(37, 99, 235, 0.25);
+    --overlay-bg: rgba(255, 255, 255, 0.6);
+    --header-shadow: rgba(0, 0, 0, 0.05);
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #0b0b0a;
+    --surface: #141310;
+    --surface-subtle: #1c1a15;
+    --surface-muted: #252219;
+    --text-primary: #f5f0e2;
+    --text-secondary: #e2d5a5;
+    --text-muted: #b7a875;
+    --border: #574a29;
+    --border-subtle: #38301d;
+    --border-strong: #766331;
+    --accent: #c9b899;
+    --accent-subtle: #302713;
+    --primary-control: #c9b899;
+    --primary-control-text: #171208;
+    --danger: #ff9b91;
+    --danger-subtle: #351a17;
+    --danger-border: #704038;
+    --focus-ring: #c9b899;
+    --overlay-bg: rgba(10, 10, 8, 0.82);
+    --header-shadow: rgba(0, 0, 0, 0.3);
+  }
+
   html,
   body {
     margin: 0;
     padding: 0;
     font-family: Roboto, sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text-primary);
   }
 
-  /* min-height (not height) so content can grow and the page scrolls
-     with the body, keeping the sticky header and bottom nav correct. */
   body {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     min-height: 100vh;
     min-height: 100dvh;
+    /* min-height lets the body scroll while preserving the sticky header. */
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
   @media screen and (max-width: 768px) {
     body {
-      /* Reserve space for the fixed bottom nav so nothing hides behind it. */
+      /* Keep content visible above the fixed mobile navigation. */
       padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body {
+      transition: none;
     }
   }
 </style>

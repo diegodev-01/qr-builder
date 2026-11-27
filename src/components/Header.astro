@@ -4,12 +4,12 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
 
 <header>
   <span class="logo-container">
-    <a href="https://astro.build" target="_blank" rel="noopener noreferrer">
+    <a href="/" aria-label="QR Builder home">
       <img
         src={qrBuilderLogo.src}
         width="60"
         height="60"
-        alt="Qr Builder Logo"
+        alt=""
         class="logo"
       />
     </a>
@@ -57,7 +57,72 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
       </li>
     </ul>
   </nav>
+
+  <button
+    class="theme-toggle"
+    type="button"
+    data-theme-toggle
+    aria-label="Switch to dark mode"
+    aria-pressed="false"
+  >
+    Dark mode
+  </button>
 </header>
+
+<script is:inline>
+  (() => {
+    const updateToggle = () => {
+      const button = document.querySelector("[data-theme-toggle]");
+      if (!(button instanceof HTMLButtonElement)) return;
+
+      const isDark = document.documentElement.dataset.theme === "dark";
+      button.textContent = isDark ? "Light mode" : "Dark mode";
+      button.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode",
+      );
+      button.setAttribute("aria-pressed", String(isDark));
+    };
+
+    const restoreTheme = () => {
+      try {
+        const savedTheme = localStorage.getItem("qr-builder-theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.dataset.theme = savedTheme;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+      } catch {
+        console.warn("Could not restore the saved theme preference.");
+      }
+
+      updateToggle();
+    };
+
+    if (document.documentElement.dataset.themeToggleInstalled !== "true") {
+      document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest("[data-theme-toggle]")) return;
+
+        const nextTheme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem("qr-builder-theme", nextTheme);
+        } catch {
+          console.warn("Could not save the selected theme preference.");
+        }
+        updateToggle();
+      });
+
+      document.addEventListener("astro:after-swap", restoreTheme);
+      document.addEventListener("astro:page-load", restoreTheme);
+      document.documentElement.dataset.themeToggleInstalled = "true";
+    }
+
+    restoreTheme();
+  })();
+</script>
 
 <style>
   header {
@@ -66,7 +131,8 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
     position: sticky;
     top: 0;
     justify-content: space-between;
-    background-color: #ffffff;
+    background-color: var(--surface);
+    color: var(--text-primary);
     z-index: 100;
     padding: 1rem;
     gap: 2rem;
@@ -79,6 +145,7 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
   }
 
   .logo {
+    display: block;
     width: 30px;
     height: 30px;
   }
@@ -103,6 +170,33 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
     font-weight: 500;
   }
 
+  .theme-toggle {
+    flex-shrink: 0;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--accent);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   .icon {
     display: none;
   }
@@ -112,9 +206,9 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
       bottom: 0;
       left: 0;
       width: 100%;
-      background-color: #ffffff;
-      border-top: 1px solid #e5e7eb;
-      box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+      background-color: var(--surface);
+      border-top: 1px solid var(--border-subtle);
+      box-shadow: 0 -4px 6px -1px var(--header-shadow);
       z-index: 100;
       padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
       box-sizing: border-box;
@@ -133,11 +227,16 @@ import qrBuilderLogo from "../assets/qrBuilderLogo.svg";
       align-items: center;
       gap: 0.25rem;
       font-size: 0.85rem;
-      color: #4b5563;
+      color: var(--text-secondary);
     }
 
     .nav-item a:hover {
-      color: #2563eb;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      padding: 0.4rem 0.55rem;
+      font-size: 0.75rem;
     }
 
     .icon {

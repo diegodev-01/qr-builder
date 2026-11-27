@@ -26,13 +26,13 @@
   padding: 0.2rem 0.6rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--text-secondary);
 }
 
 .divider {
   margin: 0;
   border: none;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .controlGroup {
@@ -49,13 +49,13 @@
 .label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-primary);
   cursor: pointer;
 }
 
 .helperText {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 /* Color picker */
@@ -66,12 +66,12 @@
 
 .hexValue {
   padding: 0.15rem 0.45rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  background: #f9fafb;
+  background: var(--surface-subtle);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .customColorBtn {
@@ -84,7 +84,7 @@
 .colorWheelIcon {
   width: 14px;
   height: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--border);
   border-radius: 50%;
 }
 
@@ -122,7 +122,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background-color: #9c9c9c;
+  background-color: var(--border-strong);
   cursor: pointer;
   transition: 0.2s ease;
 }
@@ -134,18 +134,18 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background-color: #fff;
+  background-color: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   content: "";
   transition: 0.2s ease;
 }
 
 .switch input:checked + .slider {
-  background-color: #2563eb;
+  background-color: var(--accent);
 }
 
 .switch input:focus-visible + .slider {
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .switch input:checked + .slider::before {
@@ -164,10 +164,10 @@
   justify-content: center;
   gap: 0.4rem;
   padding: 1.25rem 1rem;
-  border: 1.5px dashed #d1d5db;
+  border: 1.5px dashed var(--border);
   border-radius: 12px;
-  background: #f9fafb;
-  color: #6b7280;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
   text-align: center;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -175,9 +175,9 @@
 
 .dropzone:hover,
 .dropzoneDragging {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #2563eb;
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
 }
 
 .dropzoneText {
@@ -186,11 +186,11 @@
 }
 
 .dropzoneText strong {
-  color: #111827;
+  color: var(--text-primary);
 }
 
 .dropzone:hover .dropzoneText strong {
-  color: #2563eb;
+  color: var(--accent);
 }
 
 .logoPreviewCard {
@@ -198,9 +198,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.65rem 0.85rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #f9fafb;
+  background: var(--surface-subtle);
 }
 
 .logoThumbnailWrapper {
@@ -211,9 +211,9 @@
   width: 44px;
   height: 44px;
   padding: 4px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .logoThumbnail {
@@ -239,23 +239,23 @@
 }
 
 .secondaryBtn {
-  border: 1px solid #d1d5db;
-  background: #fff;
-  color: #374151;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
 .secondaryBtn:hover {
-  background: #f3f4f6;
+  background: var(--surface-muted);
 }
 
 .dangerBtn {
-  border: 1px solid #fecaca;
-  background: #fef2f2;
-  color: #dc2626;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-subtle);
+  color: var(--danger);
 }
 
 .dangerBtn:hover {
-  background: #fee2e2;
+  background: var(--danger-border);
 }
 
 @media (max-width: 768px) {
@@ -279,7 +279,7 @@
 
   .dropzone {
     padding-block: 0.5rem;
-    border: 1px solid #acacac;
+    border: 1px solid var(--border-strong);
     border-radius: 0.75rem;
   }
 
